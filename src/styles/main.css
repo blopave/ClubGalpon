@@ -1,0 +1,557 @@
+/* ============================================
+   CLUB GALPON — Zona autonoma de sonido
+   ============================================ */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --black: #0a0a0a;
+  --deep: #0e0c0f;
+  --concrete: #1a1819;
+  --white-raw: #d8d0c4;
+  --white: #e8e4de;
+  --dim: #555050;
+  --muted: #3a3636;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --mx: 50%;
+  --my: 50%;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--black);
+  color: var(--white);
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar { display: none; }
+
+body {
+  font-family: var(--font-body);
+  font-weight: 300;
+  background: var(--black);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+a { color: inherit; text-decoration: none; }
+
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ============================================
+   REVEAL BACKGROUND — cursor spotlight
+   ============================================ */
+.reveal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(circle 220px at var(--mx) var(--my), rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 45%, transparent 100%);
+  mask-image: radial-gradient(circle 220px at var(--mx) var(--my), rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 45%, transparent 100%);
+}
+.reveal-bg__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.6) brightness(0.5);
+}
+
+/* --- CURSOR --- */
+.cursor {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 10000;
+  pointer-events: none;
+}
+.cursor__dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--white);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s;
+  opacity: 0.55;
+}
+
+/* --- LOADER --- */
+.loader {
+  position: fixed; inset: 0;
+  z-index: 10001;
+  background: var(--black);
+  display: flex; align-items: center; justify-content: center;
+}
+.loader__inner {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 1.5rem;
+}
+.loader__text {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.loader__line {
+  width: 40px; height: 1px;
+  background: var(--dim);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.loader--done { pointer-events: none; }
+
+/* --- HEADER --- */
+.header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2.5rem;
+  mix-blend-mode: difference;
+  opacity: 0;
+}
+.header__logo {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.header__nav { display: flex; gap: 2.5rem; }
+.header__link {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  position: relative;
+  padding-bottom: 2px;
+}
+.header__link::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 1px;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s var(--ease-out);
+}
+.header__link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ============================================
+   HERO
+   ============================================ */
+.hero {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+}
+
+.hero__content {
+  position: absolute;
+  bottom: 12vh; left: 2.5rem;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.hero__title-clip {
+  display: block;
+  overflow: hidden;
+}
+
+.hero__title-line {
+  display: block;
+}
+
+.hero__title-line--sub {
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--dim);
+  margin-bottom: -0.15em;
+}
+
+.hero__title-line--main {
+  font-size: clamp(5rem, 14vw, 12rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  color: var(--white);
+}
+
+/* Subtitle */
+.hero__bottom {
+  position: absolute;
+  bottom: 3rem;
+  left: 0; right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  pointer-events: none;
+}
+
+.hero__sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.hero__scroll-line {
+  width: 1px; height: 28px;
+  background: linear-gradient(to bottom, var(--dim), transparent);
+  animation: scrollPulse 2.5s var(--ease-in-out) infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ============================================
+   MANIFESTO
+   ============================================ */
+.manifesto {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 10rem 2.5rem;
+  background: var(--black);
+}
+.manifesto__content {
+  max-width: 900px;
+  display: flex; flex-direction: column;
+  gap: 2.5rem;
+}
+.manifesto__text {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.65;
+  font-weight: 300;
+  color: var(--dim);
+}
+
+/* Label — opening whisper */
+.manifesto__text--label {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+/* Large — first statement */
+.manifesto__text--large {
+  font-family: var(--font-body);
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--white-raw);
+}
+
+/* Accent — central declaration, brightest and largest */
+.manifesto__text--accent {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 5.5vw, 4rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+/* Close — fading into mystery */
+.manifesto__text--close {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* ============================================
+   DIVIDERS
+   ============================================ */
+.divider {
+  position: relative;
+  z-index: 1;
+  background: var(--black);
+  padding: 0 2.5rem;
+}
+.divider__line {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* ============================================
+   SECTION TITLE (shared)
+   ============================================ */
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  display: flex; flex-direction: column;
+  text-transform: uppercase;
+}
+.section-title__clip {
+  display: block;
+  overflow: hidden;
+  line-height: 1.15;
+}
+.section-title__line {
+  display: block;
+  font-size: clamp(2.8rem, 7.5vw, 6rem);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+/* ============================================
+   EL REGISTRO — unified gallery
+   ============================================ */
+.registro {
+  position: relative;
+  z-index: 1;
+  padding: 10rem 2.5rem 12rem;
+  background: var(--black);
+}
+
+.registro__header {
+  margin-bottom: 5rem;
+}
+
+.registro__desc {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  margin-top: 1.2rem;
+  text-transform: lowercase;
+}
+
+.registro__grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.8rem;
+}
+
+.registro__item {
+  grid-column: span 4;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 4/3;
+}
+
+.registro__item--wide {
+  grid-column: span 8;
+}
+
+/* ALL photos: desaturated + dark by default, color on hover */
+.registro__item img {
+  transition: transform 0.8s var(--ease-out), filter 0.6s var(--ease-out);
+  filter: saturate(0.1) brightness(0.45);
+}
+
+.registro__item:hover img {
+  transform: scale(1.05) !important;
+  filter: saturate(0.85) brightness(0.8);
+}
+
+/* ============================================
+   SEÑAL
+   ============================================ */
+.senal {
+  position: relative;
+  z-index: 1;
+  min-height: 90vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 10rem 2.5rem;
+  text-align: center;
+  background: var(--black);
+}
+.senal__content {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 2rem;
+}
+.senal__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.senal__title .section-title__clip {
+  display: block;
+  overflow: hidden;
+  line-height: 1.15;
+}
+.senal__title .section-title__line {
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+.senal__text {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-weight: 800;
+  color: var(--dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.senal__contact {
+  margin-top: 3.5rem;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 1rem;
+}
+.senal__label {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.senal__line {
+  width: 1px; height: 90px;
+  background: linear-gradient(to bottom, var(--dim), transparent);
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.footer {
+  position: relative;
+  z-index: 1;
+  padding: 3.5rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--black);
+}
+.footer__text {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+.footer__text--dim { color: var(--dim); }
+
+/* ============================================
+   ANIMATION INITIAL STATES
+   ============================================ */
+
+/* Section titles */
+.section-title .section-title__line {
+  opacity: 0;
+  transform: translateY(110%);
+}
+.senal__title .section-title__line {
+  opacity: 0;
+  transform: translateY(110%);
+}
+
+/* Fades — scoped */
+.hero__bottom [data-animate="fade"] {
+  opacity: 0;
+}
+.manifesto__text--label[data-animate="split"] {
+  opacity: 0;
+}
+.senal [data-animate="fade"] {
+  opacity: 0;
+  transform: translateY(15px);
+}
+.registro__desc[data-animate="fade"] {
+  opacity: 0;
+  transform: translateY(15px);
+}
+.manifesto__text[data-animate="split"] {
+  opacity: 0;
+  transform: translateY(25px);
+}
+
+[data-animate="reveal"] {
+  clip-path: inset(100% 0 0 0);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+  .header { padding: 1.25rem 1.5rem; }
+  .header__nav { gap: 1.5rem; }
+
+  .hero__title-line--main {
+    font-size: clamp(3.5rem, 16vw, 5.5rem);
+  }
+  .hero__title-line--sub {
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    -webkit-text-stroke: 1px var(--dim);
+  }
+  .hero__content {
+    left: 1.5rem;
+    bottom: 10vh;
+  }
+  .hero__sub { font-size: 0.6rem; letter-spacing: 0.25em; }
+  .hero__bottom { bottom: 2rem; }
+
+  .registro__grid { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .registro__item { grid-column: span 1; }
+  .registro__item--wide { grid-column: span 2; }
+
+  .registro,
+  .senal { padding: 4rem 1.5rem 6rem; }
+  .manifesto { padding: 6rem 1.5rem; }
+
+  .cursor { display: none; }
+  body { cursor: auto; }
+
+  /* On mobile, show a subtle static version of reveal */
+  .reveal-bg {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: 0.08;
+  }
+}
+
+@media (max-width: 480px) {
+  .registro__grid { grid-template-columns: 1fr; }
+  .registro__item,
+  .registro__item--wide { grid-column: 1 / -1; }
+  .header__nav { gap: 1rem; }
+  .header__link { font-size: 0.6rem; }
+}

@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnp.*
+.yarn/
+
+# Build
+dist/
+build/
+.next/
+.vercel/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Media originals (too large for git - use LFS or external storage)
+assets/media/videos/**/*.MOV
+assets/media/videos/**/*.MP4
+assets/media/photos/**/*.HEIC
+
+# Temp
+/tmp/
+*.log
